@@ -423,7 +423,7 @@
     return '<aside class="toc" aria-label="' + esc(t('article.toc')) + '"><div class="toc-inner">' +
       (hs.length >= 2 ? '<p class="toc-title">' + esc(t('article.toc')) + '</p><ul>' + hs.map(function (h) {
         return '<li class="lvl-' + h.level + '"><a href="#' + h.id + '" data-toc="' + h.id + '">' + esc(h.text) + '</a></li>';
-      }).join('') + '</ul>' : '') + actions + '</div></aside>';
+      }).join('') + '</ul>' : '') + actions + '<button type="button" id="btn-copy-link" class="link-btn" data-action="btn-copy-link">' + icon('link') + esc(t('article.copyLink')) + '</button></div></aside>';
   }
 
   function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
@@ -710,6 +710,25 @@
     setTimeout(function () { el.remove(); }, 3200);
   }
 
+  function copyLinkToClipboard(btn) {
+    var url = location.href;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () {
+        var originalText = btn.textContent;
+        btn.textContent = t('article.linkCopied');
+        btn.classList.add('copied');
+        setTimeout(function () {
+          btn.textContent = originalText;
+          btn.classList.remove('copied');
+        }, 2000);
+      }).catch(function () {
+        prompt(t('article.copyLink'), url);
+      });
+    } else {
+      prompt(t('article.copyLink'), url);
+    }
+  }
+
   // ---- Mode, langue, thème -------------------------------------------------------
   function syncMode() {
     document.body.setAttribute('data-mode', mode);
@@ -798,6 +817,9 @@
           var url = location.href;
           if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { toast(icon('check') + esc(t('article.linkCopied'))); }, function () { prompt(t('article.copyLink'), url); });
           else prompt(t('article.copyLink'), url);
+          break;
+        case 'btn-copy-link':
+          copyLinkToClipboard(el);
           break;
       }
     });
