@@ -404,6 +404,8 @@
         (p.step ? '<span class="badge badge--step">' + icon('map') + esc(t('article.stepOf', { n: p.step, total: wf.length })) + '</span>' : '') +
         '<span class="badge badge--plain">' + icon('clock') + esc(t('article.readTime', { n: minutes })) + '</span></div>' +
         '<h1>' + esc(c.title) + '</h1>' + (c.summary ? '<p class="lead">' + esc(c.summary) + '</p>' : '') +
+        '<button type="button" class="icon-btn copy-link-btn" onclick="copyLinkToClipboard(this)" aria-label="' + esc(t('article.copyLink')) + '" title="' + esc(t('article.copyLink')) + '">' + icon('link') + '</button>' +
+        '<button type="button" class="icon-btn copy-link-btn" onclick="copyLinkToClipboard(this)" aria-label="' + esc(t('article.copyLink')) + '" title="' + esc(t('article.copyLink')) + '">' + icon('link') + '</button>' +
         (id ? '<a class="article-source" href="admin.html#/pages/' + encodeURIComponent(id) + '/edit" title="' + esc(t('article.source')) + '">' + icon('code') + '</a>' : '') +
         (p.menuPath ? '<p class="menupath">' + icon('map') + '<span class="menupath-label">' + esc(t('article.inCis')) + '</span>' + menuPath(p.menuPath) + '</p>' : '') +
         '<div class="article-meta">' + avatar(p.updatedBy) + '<span>' + t('article.updated', { date: '<time datetime="' + esc(p.updatedAt) + '">' + esc(fmtDate(p.updatedAt)) + '</time>', user: '<strong>' + esc(S.userName(p.updatedBy)) + '</strong>' }) + '</span>' +
@@ -746,18 +748,42 @@
     var url = location.href;
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(url).then(function () {
-        var originalText = btn.textContent;
-        btn.textContent = t('article.linkCopied');
-        btn.classList.add('copied');
-        setTimeout(function () {
-          btn.textContent = originalText;
-          btn.classList.remove('copied');
-        }, 2000);
+        if (btn) {
+          var originalText = btn.textContent;
+          btn.textContent = t('article.linkCopied');
+          btn.classList.add('copied');
+          setTimeout(function () {
+            btn.textContent = originalText;
+            btn.classList.remove('copied');
+          }, 2000);
+        } else {
+          toast(icon('check') + esc(t('article.linkCopied')));
+        }
       }).catch(function () {
         prompt(t('article.copyLink'), url);
       });
     } else {
-      prompt(t('article.copyLink'), url);
+      // Fallback pour les anciens navigateurs ou contextes non sécurisés
+      var textArea = document.createElement("textarea");
+      textArea.value = url;
+      textArea.style.position = "fixed";
+      textArea.style.left = "-9999px";
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+      try {
+        var successful = document.execCommand('copy');
+        if (successful && btn) {
+          var originalText = btn.textContent;
+          btn.textContent = t('article.linkCopied');
+          setTimeout(function () { btn.textContent = originalText; }, 2000);
+        } else if (!successful) {
+          prompt(t('article.copyLink'), url);
+        }
+      } catch (err) {
+        prompt(t('article.copyLink'), url);
+      }
+      document.body.removeChild(textArea);
     }
   }
 
@@ -902,5 +928,6 @@
   bindEvents();
   render();
 
-  window.CISApp = { search: search, norm: norm };
+  window.CISApp = { search: search, norm: norm, copyLinkToClipboard: copyLinkToClipboard };
+  window.copyLinkToClipboard = copyLinkToClipboard;
 })();
