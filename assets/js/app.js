@@ -268,13 +268,44 @@
       '<div class="layout' + (withSidebar ? ' layout--sidebar' : '') + '">' +
         '<aside class="sidebar" id="sidebar" aria-label="' + esc(t('nav.docs')) + '">' + sidebar() + '</aside>' +
         '<div class="backdrop" data-action="close-sidebar"></div>' +
-        '<main id="main" class="main" tabindex="-1"></main>' +
+        '<main id="main" class="main" tabindex="-1">' + shareButton() + '</main>' +
       '</div>' + footer() + paletteHTML() +
       '<div class="term-pop" id="term-pop" role="tooltip" hidden></div>' +
       '<dialog class="lightbox" id="lightbox" aria-label="' + esc(t('md.zoom')) + '"><button type="button" class="icon-btn lightbox-close" data-action="close-lightbox" aria-label="' + esc(t('common.close')) + '">' + icon('x') + '</button><img alt=""><p class="lightbox-cap"></p></dialog>' +
       '<dialog class="modal" id="modal"></dialog>' +
       '<div class="toasts" id="toasts" role="status" aria-live="polite"></div>';
     return document.getElementById('main');
+  }
+
+  function shareButton() {
+    if (page !== 'article') return '';
+    var svg = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>';
+    return '<button type="button" class="icon-btn share-btn" data-action="share" aria-label="' + esc(t('nav.share')) + '" title="' + esc(t('nav.share')) + '">' + svg + '</button>';
+  }
+
+  function sharePage() {
+    var shareData = {
+      title: document.title,
+      url: window.location.href
+    };
+
+    if (navigator.share) {
+      navigator.share(shareData).catch(function(err) {
+        // L'utilisateur a annulé ou erreur native
+        console.log('Partage annulé ou échoué:', err);
+      });
+    } else {
+      // Fallback : copier dans le presse-papier
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareData.url).then(function() {
+          toast(icon('check') + esc(t('article.linkCopied')));
+        }).catch(function(err) {
+          prompt('Copiez ce lien :', shareData.url);
+        });
+      } else {
+        prompt('Copiez ce lien :', shareData.url);
+      }
+    }
   }
 
   // ---- Accueil --------------------------------------------------------------
@@ -821,6 +852,9 @@
           break;
         case 'btn-copy-link':
           copyLinkToClipboard(el);
+          break;
+        case 'share':
+          sharePage();
           break;
       }
     });
