@@ -373,6 +373,7 @@
         (p.step ? '<span class="badge badge--step">' + icon('map') + esc(t('article.stepOf', { n: p.step, total: wf.length })) + '</span>' : '') +
         '<span class="badge badge--plain">' + icon('clock') + esc(t('article.readTime', { n: minutes })) + '</span></div>' +
         '<h1>' + esc(c.title) + '</h1>' + (c.summary ? '<p class="lead">' + esc(c.summary) + '</p>' : '') +
+        (id ? '<a class="article-source" href="admin.html#/pages/' + encodeURIComponent(id) + '/edit" title="' + esc(t('article.source')) + '">' + icon('code') + '</a>' : '') +
         (p.menuPath ? '<p class="menupath">' + icon('map') + '<span class="menupath-label">' + esc(t('article.inCis')) + '</span>' + menuPath(p.menuPath) + '</p>' : '') +
         '<div class="article-meta">' + avatar(p.updatedBy) + '<span>' + t('article.updated', { date: '<time datetime="' + esc(p.updatedAt) + '">' + esc(fmtDate(p.updatedAt)) + '</time>', user: '<strong>' + esc(S.userName(p.updatedBy)) + '</strong>' }) + '</span>' +
           '<span class="meta-actions"><button type="button" class="link-btn" data-action="history">' + icon('history') + esc(t('article.history', { n: p.revisions.length })) + '</button>' +
