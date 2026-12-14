@@ -270,7 +270,9 @@
   function shell(withSidebar) {
     var app = document.getElementById('app');
     app.innerHTML =
-      '<a class="skip-link" href="#main">' + esc(t('a11y.skip')) + '</a>' + header() +
+      '<a class="skip-link" href="#main">' + esc(t('a11y.skip')) + '</a>' +
+      '<div class="loading" id="loading" role="alert" aria-live="polite"><span class="sr-only">' + esc(t('a11y.loading')) + '</span></div>' +
+      header() +
       '<div class="layout' + (withSidebar ? ' layout--sidebar' : '') + '">' +
         '<aside class="sidebar" id="sidebar" aria-label="' + esc(t('nav.docs')) + '">' + sidebar() + '</aside>' +
         '<div class="backdrop" data-action="close-sidebar"></div>' +

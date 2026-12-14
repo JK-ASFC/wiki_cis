@@ -8,7 +8,7 @@
 
   var D = {
     fr: {
-      'a11y.skip': 'Aller au contenu',
+      'a11y.skip': 'Aller au contenu', 'a11y.loading': 'Chargement…',
       'brand.sub': 'WorldSkills France',
       'common.close': 'Fermer', 'common.cancel': 'Annuler',
 
@@ -216,7 +216,7 @@
     },
 
     en: {
-      'a11y.skip': 'Skip to content',
+      'a11y.skip': 'Skip to content', 'a11y.loading': 'Loading…',
       'brand.sub': 'WorldSkills France',
       'common.close': 'Close', 'common.cancel': 'Cancel',
 

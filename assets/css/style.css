@@ -629,6 +629,9 @@ dialog::backdrop { background: rgba(8, 12, 24, .6); }
 .toast--ok { background: var(--ok); color: #fff; }
 .toast-action { background: transparent; border: 1px solid currentColor; color: inherit; border-radius: 8px; padding: 3px 10px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
+.loading { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 400; background: color-mix(in srgb, var(--primary) 25%, transparent); overflow: hidden; }
+.loading::after { content: ""; display: block; width: 40%; height: 100%; background: var(--primary); animation: loading-slide 1.1s ease-in-out infinite; }
+@keyframes loading-slide { from { transform: translateX(-100%); } to { transform: translateX(350%); } }
 
 /* ---- Pied de page --------------------------------------------------------------- */
 .site-footer { margin-top: 72px; border-top: 1px solid var(--border); background: var(--surface); padding: 40px 0 0; font-size: 14.5px; }
