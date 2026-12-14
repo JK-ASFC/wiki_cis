@@ -20,11 +20,17 @@
     lang = S.pref('lang', nav === 'en' ? 'en' : 'fr');
     mode = S.pref('mode', 'guided');
     theme = S.pref('theme', 'system');
+    updateHtmlLang(lang);
+  }
+
+  /** Met à jour l'attribut lang sur <html> pour l'accessibilité (lecteurs d'écran). */
+  function updateHtmlLang(lang) {
+    document.documentElement.lang = lang || 'fr';
   }
   function t(k, v) { return I.t(lang, k, v); }
   function applyPrefs() {
     var html = document.documentElement;
-    html.lang = lang;
+    updateHtmlLang(lang);
     if (theme === 'system') html.removeAttribute('data-theme'); else html.setAttribute('data-theme', theme);
     document.body.setAttribute('data-mode', mode);
   }
@@ -806,6 +812,7 @@
   function setLang(l) {
     if (l === lang) return;
     lang = l;
+    updateHtmlLang(l);
     S.setPref('lang', l);
     if (params.has('lang')) { params.set('lang', l); history.replaceState(null, '', location.pathname + '?' + params.toString() + location.hash); }
     render();
