@@ -101,10 +101,13 @@
   function menuPath(path) {
     return '<span class="menupath-chips">' + path.split('›').map(function (s) { return '<kbd class="ui">' + esc(s.trim()) + '</kbd>'; }).join('<span class="sep" aria-hidden="true">›</span>') + '</span>';
   }
-  function breadcrumb(items) {
+  /** Fil d'Ariane : items = [{label, href}…]. Le dernier élément est courant (span + aria-current, pas un lien) ; les précédents sont cliquables. */
+  function renderBreadcrumb(items) {
+    items = (items || []).filter(function (it) { return it && it.label; });
+    if (!items.length) return '';
     return '<nav class="breadcrumb" aria-label="' + esc(t('nav.breadcrumb')) + '"><ol>' + items.map(function (it, i) {
       var last = i === items.length - 1;
-      return '<li>' + (it[1] && !last ? '<a href="' + it[1] + '">' + esc(it[0]) + '</a>' : '<span' + (last ? ' aria-current="page"' : '') + '>' + esc(it[0]) + '</span>') + '</li>';
+      return '<li>' + (last ? '<span aria-current="page">' + esc(it.label) + '</span>' : '<a href="' + esc(it.href || '') + '">' + esc(it.label) + '</a>') + '</li>';
     }).join('') + '</ol></nav>';
   }
 
@@ -403,7 +406,7 @@
     document.title = c.title + ' · CIS Wiki';
 
     var html = '<div class="article-layout"><article class="article" lang="' + r.lang + '">' +
-      breadcrumb([[t('nav.home'), 'index.html'], [cat ? L(cat, 'title') : '', cat ? categoryUrl(cat.id) : ''], [c.short || c.title]]) +
+      renderBreadcrumb([{ label: t('nav.home'), href: 'index.html' }].concat(cat ? [{ label: L(cat, 'title'), href: categoryUrl(cat.id) }] : []).concat([{ label: c.short || c.title }])) +
       (r.fallback ? '<p class="notice notice--lang">' + icon('translate') + '<span>' + esc(t('article.fallback')) + '</span></p>' : '') +
       (p.status !== 'published' ? '<p class="notice notice--draft">' + icon('edit') + '<span>' + esc(t('article.draft')) + '</span></p>' : '') +
       '<header class="article-head"><div class="badges">' + levelBadge(p.level) +
@@ -538,7 +541,7 @@
         (S.isTranslated(p, lang) ? '' : '<span class="badge badge--warn">' + esc(t('cat.frOnly')) + '</span>') + '</span></span>' + icon('chevronRight', 'doc-chev') + '</a></li>';
     }).join('') + '</ol>';
 
-    main.innerHTML = '<div class="page-wrap">' + breadcrumb([[t('nav.home'), 'index.html'], [L(cat, 'title')]]) +
+    main.innerHTML = '<div class="page-wrap">' + renderBreadcrumb([{ label: t('nav.home'), href: 'index.html' }, { label: L(cat, 'title') }]) +
       '<header class="page-head"><span class="cat-icon cat-icon--lg cat--' + esc(cat.color) + '">' + icon(cat.icon) + '</span><div><h1>' + esc(L(cat, 'title')) + '</h1><p class="lead">' + esc(L(cat, 'desc')) + '</p><p class="page-count">' + esc(t('cat.pages', { n: pages.length })) + '</p></div></header>' +
       (levels.length > 1 ? '<div class="filters" role="group" aria-label="' + esc(t('cat.filterLevel')) + '">' + [''].concat(levels).map(function (l) {
         return '<button type="button" class="chip" data-level="' + l + '" aria-pressed="' + (l === '') + '">' + esc(l ? t('level.' + l) : t('level.all')) + '</button>';
@@ -549,7 +552,7 @@
   function renderSearch(main) {
     var q = params.get('q') || '';
     document.title = t('search.title') + ' · CIS Wiki';
-    main.innerHTML = '<div class="page-wrap">' + breadcrumb([[t('nav.home'), 'index.html'], [t('search.title')]]) +
+    main.innerHTML = '<div class="page-wrap">' + renderBreadcrumb([{ label: t('nav.home'), href: 'index.html' }, { label: t('search.title') }]) +
       '<h1>' + esc(t('search.title')) + '</h1>' +
       '<form class="search-form" role="search" action="search.html" id="search-form">' + icon('search') + '<label class="sr-only" for="search-q">' + esc(t('search.title')) + '</label><input id="search-q" name="q" type="search" value="' + esc(q) + '" placeholder="' + esc(t('search.hero')) + '" autocomplete="off"><button class="btn btn--primary" type="submit">' + esc(t('search.button')) + '</button></form>' +
       '<div id="search-out" aria-live="polite"></div></div>';
@@ -600,7 +603,7 @@
     var groups = {};
     items.forEach(function (it) { var k = norm(it.e.term).charAt(0).toUpperCase(); (groups[k] = groups[k] || []).push(it); });
     var letters = Object.keys(groups).sort();
-    main.innerHTML = '<div class="page-wrap">' + breadcrumb([[t('nav.home'), 'index.html'], [t('glossary.title')]]) +
+    main.innerHTML = '<div class="page-wrap">' + renderBreadcrumb([{ label: t('nav.home'), href: 'index.html' }, { label: t('glossary.title') }]) +
       '<header class="page-head"><span class="cat-icon cat-icon--lg cat--amber">' + icon('glossary') + '</span><div><h1>' + esc(t('glossary.title')) + '</h1><p class="lead">' + esc(t('glossary.lead')) + '</p><p class="page-count">' + esc(t('glossary.count', { n: items.length })) + '</p></div></header>' +
       '<div class="gloss-tools"><label class="sr-only" for="gloss-filter">' + esc(t('glossary.filter')) + '</label><div class="input-icon">' + icon('search') + '<input id="gloss-filter" type="search" placeholder="' + esc(t('glossary.filter')) + '" autocomplete="off"></div>' +
       '<nav class="letters" aria-label="' + esc(t('glossary.letters')) + '">' + letters.map(function (k) { return '<a href="#letter-' + k + '">' + k + '</a>'; }).join('') + '</nav></div>' +
